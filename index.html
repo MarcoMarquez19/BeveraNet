@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BeveraNet - Monitoreo de Stock en Tiempo Real</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease-in;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .last-update {
+            margin-top: 10px;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .stock-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .product-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .product-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .product-stock {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .stock-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .stock-low {
+            color: #e74c3c !important;
+            animation: pulse 1.5s infinite;
+        }
+
+        .audit-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 1s ease-in;
+        }
+
+        .audit-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .audit-list {
+            list-style: none;
+        }
+
+        .audit-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s ease;
+            animation: slideRight 0.5s ease-out;
+        }
+
+        .audit-item:hover {
+            transform: translateX(5px);
+        }
+
+        .audit-message {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .audit-time {
+            font-size: 0.85em;
+            color: #666;
+            white-space: nowrap;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.2em;
+            padding: 20px;
+        }
+
+        .error {
+            background: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideRight {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #2ecc71;
+            margin-left: 10px;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .stock-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 15px;
+            }
+
+            .product-card {
+                padding: 20px;
+            }
+
+            .product-stock {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏪 BeveraNet</h1>
+            <div class="subtitle">Monitoreo de Stock en Tiempo Real<span class="status-indicator"></span></div>
+            <div class="last-update" id="lastUpdate">Cargando datos...</div>
+        </header>
+
+        <div id="errorMessage"></div>
+
+        <div class="stock-grid" id="stockGrid">
+            <div class="loading">Cargando inventario...</div>
+        </div>
+
+        <div class="audit-section">
+            <h2 class="audit-title">📋 Registro de Auditoría</h2>
+            <ul class="audit-list" id="auditList">
+                <li class="loading">Cargando historial...</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Configuración de ThingSpeak
+        const CHANNEL_ID = '3239673';
+        const API_KEY = 'RRSKLWIVA4S7XIWE';
+        const UPDATE_INTERVAL = 5000; // 5 segundos
+        const STOCK_THRESHOLD = 5; // Umbral para stock bajo
+
+        // Configuración de productos
+        const products = [
+            { name: 'Coca Cola', icon: '🥤', field: 'field1' },
+            { name: 'Fanta', icon: '🍊', field: 'field2' },
+            { name: 'Café', icon: '☕', field: 'field3' },
+            { name: 'Té', icon: '🍵', field: 'field4' },
+            { name: 'Sprite', icon: '🥂', field: 'field5' }
+        ];
+
+        // Función para obtener el último valor
+        async function fetchLatestData() {
+            try {
+                const response = await fetch(
+                    `https://api.thingspeak.com/channels/${CHANNEL_ID}/feeds/last.json?api_key=${API_KEY}`
+                );
+                
+                if (!response.ok) {
+                    throw new Error('Error al obtener datos');
+                }
+                
+                const data = await response.json();
+                updateStockDisplay(data);
+                updateLastUpdateTime(data.created_at);
+                clearError();
+            } catch (error) {
+                showError('Error al conectar con ThingSpeak: ' + error.message);
+            }
+        }
+
+        // Función para obtener el historial de auditoría
+        async function fetchAuditHistory() {
+            try {
+                const response = await fetch(
+                    `https://api.thingspeak.com/channels/${CHANNEL_ID}/feeds.json?api_key=${API_KEY}&results=7`
+                );
+                
+                if (!response.ok) {
+                    throw new Error('Error al obtener historial');
+                }
+                
+                const data = await response.json();
+                updateAuditDisplay(data.feeds);
+            } catch (error) {
+                console.error('Error al obtener auditoría:', error);
+            }
+        }
+
+        // Actualizar visualización del stock
+        function updateStockDisplay(data) {
+            const stockGrid = document.getElementById('stockGrid');
+            stockGrid.innerHTML = '';
+
+            products.forEach(product => {
+                const value = parseFloat(data[product.field]) || 0;
+                const isLowStock = value <= STOCK_THRESHOLD;
+                
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-icon">${product.icon}</div>
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-stock ${isLowStock ? 'stock-low' : ''}">${value.toFixed(2)}</div>
+                    <div class="stock-label">${isLowStock ? '⚠️ Stock Bajo' : 'unidades'}</div>
+                `;
+                stockGrid.appendChild(card);
+            });
+        }
+
+        // Actualizar visualización de auditoría
+        function updateAuditDisplay(feeds) {
+            const auditList = document.getElementById('auditList');
+            auditList.innerHTML = '';
+
+            if (!feeds || feeds.length === 0) {
+                auditList.innerHTML = '<li class="audit-item"><span class="audit-message">No hay registros de auditoría</span></li>';
+                return;
+            }
+
+            // Filtrar solo los registros que tienen datos en field6 y ordenar del más reciente al más antiguo
+            const auditRecords = feeds
+                .filter(feed => feed.field6 && feed.field6.trim() !== '')
+                .reverse()
+                .slice(0, 7);
+
+            auditRecords.forEach((feed, index) => {
+                const item = document.createElement('li');
+                item.className = 'audit-item';
+                item.style.animationDelay = `${index * 0.1}s`;
+                
+                const dateTime = new Date(feed.created_at);
+                const formattedTime = dateTime.toLocaleString('es-ES', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+
+                item.innerHTML = `
+                    <span class="audit-message">${feed.field6}</span>
+                    <span class="audit-time">${formattedTime}</span>
+                `;
+                auditList.appendChild(item);
+            });
+        }
+
+        // Actualizar tiempo de última actualización
+        function updateLastUpdateTime(timestamp) {
+            const lastUpdate = document.getElementById('lastUpdate');
+            const date = new Date(timestamp);
+            const formatted = date.toLocaleString('es-ES', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            lastUpdate.textContent = `Última actualización: ${formatted}`;
+        }
+
+        // Mostrar error
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        // Limpiar error
+        function clearError() {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.innerHTML = '';
+        }
+
+        // Función para actualizar todos los datos
+        function updateAll() {
+            fetchLatestData();
+            fetchAuditHistory();
+        }
+
+        // Inicializar
+        updateAll();
+
+        // Actualizar periódicamente
+        setInterval(updateAll, UPDATE_INTERVAL);
+    </script>
+</body>
+</html>
